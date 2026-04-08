@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TMM Quiz — Which Startup Soul Are You?</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0015;--purple:#9b30ff;--pink:#ff2d78;--cyan:#00e5ff;--gold:#ffd700;--green:#39ff14;
+    --card-bg:rgba(20,0,40,0.85);--border:rgba(155,48,255,0.4);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:#fff;font-family:'Nunito',sans-serif;min-height:100vh;overflow-x:hidden;}
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0;background:
+    radial-gradient(1px 1px at 10% 20%,rgba(255,255,255,.8) 0%,transparent 100%),
+    radial-gradient(1px 1px at 25% 65%,rgba(255,255,255,.6) 0%,transparent 100%),
+    radial-gradient(1px 1px at 42% 8%,rgba(255,255,255,.9) 0%,transparent 100%),
+    radial-gradient(1px 1px at 60% 80%,rgba(255,255,255,.5) 0%,transparent 100%),
+    radial-gradient(1px 1px at 75% 35%,rgba(255,255,255,.7) 0%,transparent 100%),
+    radial-gradient(1px 1px at 88% 55%,rgba(255,255,255,.8) 0%,transparent 100%),
+    radial-gradient(2px 2px at 33% 45%,rgba(155,48,255,.4) 0%,transparent 100%),
+    radial-gradient(2px 2px at 78% 72%,rgba(0,229,255,.3) 0%,transparent 100%);}
+  .nebula{position:fixed;inset:0;pointer-events:none;z-index:0;background:
+    radial-gradient(ellipse 60% 40% at 20% 30%,rgba(100,0,180,.25) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 35% at 80% 70%,rgba(180,0,80,.2) 0%,transparent 70%);}
+  .container{position:relative;z-index:1;max-width:800px;margin:0 auto;padding:2rem 1.5rem;min-height:100vh;display:flex;flex-direction:column;align-items:center;}
+  .header{text-align:center;margin-bottom:2rem;animation:fadeDown .8s ease;}
+  .logo-text{font-family:'Bangers',cursive;font-size:clamp(2.5rem,8vw,4.5rem);letter-spacing:3px;line-height:1;
+    background:linear-gradient(135deg,var(--gold) 0%,var(--pink) 50%,var(--purple) 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    filter:drop-shadow(0 0 20px rgba(255,45,120,.5));}
+  .subtitle{font-size:.9rem;color:rgba(200,150,255,.8);letter-spacing:3px;text-transform:uppercase;margin-top:.4rem;font-weight:700;}
+  .screen{width:100%;display:none;animation:fadeIn .5s ease;}
+  .screen.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+
+  /* INTRO */
+  .intro-card{background:var(--card-bg);border:1px solid var(--border);border-radius:20px;padding:2rem;text-align:center;backdrop-filter:blur(10px);}
+  .intro-card h2{font-family:'Bangers',cursive;font-size:2rem;letter-spacing:2px;color:var(--cyan);margin-bottom:.75rem;}
+  .intro-card p{color:rgba(220,200,255,.85);font-size:1rem;line-height:1.7;margin-bottom:1rem;}
+
+  /* Character cards on intro */
+  .char-showcase{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin:1.2rem 0;}
+  .char-card{background:rgba(155,48,255,.1);border:1px solid rgba(155,48,255,.25);border-radius:14px;padding:.75rem .5rem;text-align:center;transition:all .25s;}
+  .char-card:hover{background:rgba(155,48,255,.2);border-color:var(--purple);transform:translateY(-3px);}
+  .char-card-img{width:70px;height:70px;border-radius:10px;object-fit:cover;margin-bottom:.4rem;border:1px solid rgba(155,48,255,.3);}
+  .char-card-img-fallback{width:70px;height:70px;border-radius:10px;background:rgba(155,48,255,.2);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto .4rem;}
+  .char-card-name{font-family:'Bangers',cursive;font-size:.95rem;letter-spacing:1px;color:var(--gold);}
+
+  /* Mode grid */
+  .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:1.2rem 0;}
+  .mode-card{background:rgba(155,48,255,.1);border:1px solid rgba(155,48,255,.3);border-radius:15px;padding:1.2rem;cursor:pointer;transition:all .3s;text-align:center;}
+  .mode-card:hover{background:rgba(155,48,255,.25);border-color:var(--purple);transform:translateY(-3px);box-shadow:0 10px 30px rgba(155,48,255,.3);}
+  .mode-icon{font-size:2rem;margin-bottom:.4rem;}
+  .mode-title{font-family:'Bangers',cursive;font-size:1.2rem;letter-spacing:1px;color:var(--gold);margin-bottom:.2rem;}
+  .mode-desc{font-size:.78rem;color:rgba(200,180,255,.7);}
+
+  /* Loading */
+  .loading-card{background:var(--card-bg);border:1px solid var(--border);border-radius:20px;padding:3rem 2rem;text-align:center;backdrop-filter:blur(10px);}
+  .spinner{width:50px;height:50px;border:3px solid rgba(155,48,255,.2);border-top-color:var(--purple);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 1.2rem;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-text{color:rgba(200,150,255,.8);font-size:.9rem;animation:pulse 1.5s ease infinite;}
+  @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+
+  /* Question */
+  .question-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;}
+  .q-counter{font-family:'Bangers',cursive;font-size:1.3rem;color:var(--cyan);letter-spacing:2px;}
+  .progress-bar{flex:1;height:6px;background:rgba(255,255,255,.1);border-radius:3px;margin:0 1rem;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));border-radius:3px;transition:width .5s ease;}
+  .score-badge{background:rgba(255,215,0,.15);border:1px solid rgba(255,215,0,.4);border-radius:20px;padding:.3rem .8rem;font-size:.85rem;font-weight:700;color:var(--gold);}
+  .question-card{background:var(--card-bg);border:1px solid var(--border);border-radius:20px;padding:1.8rem;margin-bottom:1.2rem;backdrop-filter:blur(10px);}
+  .q-type-badge{display:inline-block;background:rgba(255,45,120,.2);border:1px solid rgba(255,45,120,.4);border-radius:20px;padding:.2rem .7rem;font-size:.75rem;font-weight:700;color:var(--pink);letter-spacing:1px;text-transform:uppercase;margin-bottom:.8rem;}
+  .question-text{font-size:1.15rem;font-weight:700;color:#fff;line-height:1.5;}
+
+  /* Options */
+  .options-grid{display:grid;gap:.65rem;}
+  .option-btn{background:rgba(255,255,255,.04);border:1px solid rgba(155,48,255,.3);border-radius:12px;padding:.9rem 1.1rem;color:rgba(220,200,255,.9);font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;transition:all .25s;text-align:left;display:flex;align-items:center;gap:.7rem;width:100%;}
+  .option-btn:hover:not(:disabled){background:rgba(155,48,255,.2);border-color:var(--purple);transform:translateX(5px);color:#fff;}
+  .option-btn.correct{background:rgba(57,255,20,.15);border-color:var(--green);color:var(--green)!important;animation:correctPulse .5s ease;}
+  .option-btn.wrong{background:rgba(255,45,120,.15);border-color:var(--pink);color:var(--pink)!important;animation:shake .4s ease;}
+  .option-btn.reveal{background:rgba(57,255,20,.08);border-color:rgba(57,255,20,.4);color:rgba(57,255,20,.7)!important;}
+  .option-btn:disabled{cursor:not-allowed;opacity:.8;}
+  .option-letter{width:28px;height:28px;background:rgba(155,48,255,.3);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'Bangers',cursive;font-size:1rem;flex-shrink:0;color:var(--cyan);}
+  @keyframes correctPulse{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+  /* Feedback */
+  .feedback-box{background:rgba(0,0,0,.5);border-radius:12px;padding:1.1rem;margin-top:.8rem;border-left:3px solid var(--cyan);color:rgba(200,230,255,.9);font-size:.88rem;line-height:1.6;display:none;}
+  .feedback-box.show{display:block;animation:fadeIn .4s ease;}
+  .feedback-label{font-family:'Bangers',cursive;color:var(--cyan);font-size:.95rem;letter-spacing:1px;margin-bottom:.3rem;}
+
+  /* Next btn */
+  .next-btn{width:100%;padding:.9rem;background:linear-gradient(135deg,var(--purple),var(--pink));border:none;border-radius:12px;color:#fff;font-family:'Bangers',cursive;font-size:1.4rem;letter-spacing:2px;cursor:pointer;transition:all .3s;margin-top:.8rem;display:none;box-shadow:0 5px 20px rgba(155,48,255,.4);}
+  .next-btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(155,48,255,.6);}
+  .next-btn.show{display:block;animation:fadeIn .4s ease;}
+
+  /* Result */
+  .result-card{background:var(--card-bg);border:1px solid var(--border);border-radius:20px;padding:2.5rem;text-align:center;backdrop-filter:blur(10px);box-shadow:0 0 60px rgba(155,48,255,.3);}
+  .result-char-img{width:160px;height:160px;object-fit:cover;border-radius:16px;border:2px solid var(--purple);margin:0 auto 1rem;display:block;box-shadow:0 0 30px rgba(155,48,255,.5);}
+  .result-char-img-fallback{width:160px;height:160px;background:rgba(155,48,255,.15);border-radius:16px;border:2px solid var(--purple);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:5rem;}
+  .result-character{font-family:'Bangers',cursive;font-size:3rem;letter-spacing:3px;background:linear-gradient(135deg,var(--gold),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.5rem;}
+  .result-tag{display:inline-block;background:rgba(255,215,0,.15);border:1px solid rgba(255,215,0,.4);border-radius:20px;padding:.35rem 1rem;font-size:.8rem;font-weight:700;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:.75rem;}
+  .result-desc{color:rgba(220,200,255,.85);font-size:.95rem;line-height:1.7;margin:1rem 0;background:rgba(155,48,255,.1);border-radius:12px;padding:1rem 1.2rem;border:1px solid rgba(155,48,255,.2);}
+  .score-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin:1.2rem 0;}
+  .stat-box{background:rgba(255,255,255,.05);border-radius:10px;padding:.75rem;border:1px solid rgba(255,255,255,.08);}
+  .stat-val{font-family:'Bangers',cursive;font-size:1.7rem;color:var(--cyan);}
+  .stat-label{font-size:.72rem;color:rgba(200,180,255,.6);margin-top:.15rem;}
+  .share-text{background:rgba(0,0,0,.4);border:1px solid rgba(155,48,255,.3);border-radius:10px;padding:.9rem;font-size:.82rem;color:rgba(200,180,255,.8);margin:1rem 0;text-align:left;line-height:1.6;cursor:pointer;transition:border-color .2s;white-space:pre-wrap;}
+  .share-text:hover{border-color:var(--purple);}
+  .btn-row{display:flex;gap:.75rem;flex-wrap:wrap;}
+  .btn{flex:1;min-width:120px;padding:.85rem 1.2rem;border-radius:12px;font-family:'Bangers',cursive;font-size:1.1rem;letter-spacing:1px;cursor:pointer;transition:all .3s;border:none;}
+  .btn-primary{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;box-shadow:0 5px 20px rgba(155,48,255,.4);}
+  .btn-primary:hover{transform:translateY(-2px);}
+  .btn-gold{background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a0a00;}
+  .btn-gold:hover{transform:translateY(-2px);}
+  .btn-outline{background:transparent;color:var(--cyan);border:1px solid var(--cyan)!important;}
+  .btn-outline:hover{background:rgba(0,229,255,.1);}
+
+  .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:rgba(57,255,20,.9);color:#001a00;padding:.75rem 1.5rem;border-radius:50px;font-weight:700;font-size:.9rem;transition:transform .3s ease;z-index:100;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  @media(max-width:500px){.mode-grid{grid-template-columns:1fr}.char-showcase{grid-template-columns:repeat(3,1fr)}.btn-row{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="stars"></div><div class="nebula"></div>
+<div class="toast" id="toast">Copied!</div>
+
+<div class="container">
+  <div class="header">
+    <div class="logo-text">TAKE MY MUFFIN</div>
+    <div class="subtitle">🧁 The Muffinverse Quiz 🔥</div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro-card">
+      <h2>Welcome to the Muffinverse</h2>
+      <p>Think you know psychedelic startups, amnesiac unicorns, and sentient potatoes? Let's find out.</p>
+
+      <div class="char-showcase" id="char-showcase">
+        <div class="char-card"><div class="char-card-img-fallback">🦄</div><div class="char-card-name">KORNEY</div></div>
+        <div class="char-card"><div class="char-card-img-fallback">🔥</div><div class="char-card-name">DRAKA</div></div>
+        <div class="char-card"><div class="char-card-img-fallback">🥔</div><div class="char-card-name">MOJO</div></div>
+        <div class="char-card"><div class="char-card-img-fallback">🤖</div><div class="char-card-name">UD</div></div>
+        <div class="char-card"><div class="char-card-img-fallback">💰</div><div class="char-card-name">BUDDY</div></div>
+        <div class="char-card"><div class="char-card-img-fallback">😰</div><div class="char-card-name">NOPER</div></div>
+      </div>
+
+      <p style="font-size:.85rem;color:rgba(180,150,220,.65);margin-bottom:1rem;">AI-powered questions. Real lore. Zero mercy.</p>
+
+      <div class="mode-grid">
+        <div class="mode-card" onclick="startQuiz('personality')">
+          <div class="mode-icon">🦄</div>
+          <div class="mode-title">Who Are You?</div>
+          <div class="mode-desc">Find your TMM character match</div>
+        </div>
+        <div class="mode-card" onclick="startQuiz('trivia')">
+          <div class="mode-icon">🧠</div>
+          <div class="mode-title">Lore Trivia</div>
+          <div class="mode-desc">Test your Muffinverse knowledge</div>
+        </div>
+        <div class="mode-card" onclick="startQuiz('startup')">
+          <div class="mode-icon">🚀</div>
+          <div class="mode-title">Startup Dilemmas</div>
+          <div class="mode-desc">What would you do in San Crypto?</div>
+        </div>
+        <div class="mode-card" onclick="startQuiz('chaos')">
+          <div class="mode-icon">🔥</div>
+          <div class="mode-title">Pure Chaos</div>
+          <div class="mode-desc">Mixed mode. Maximum unhinged.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="screen" id="screen-loading">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loading-msg">Summoning the Muffinverse AI...</div>
+    </div>
+  </div>
+
+  <!-- QUESTION -->
+  <div class="screen" id="screen-question">
+    <div class="question-meta">
+      <div class="q-counter" id="q-counter">Q1/7</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="score-badge" id="score-badge">0 pts</div>
+    </div>
+    <div class="question-card">
+      <div class="q-type-badge" id="q-type-badge">LORE</div>
+      <div class="question-text" id="question-text">Loading...</div>
+    </div>
+    <div class="options-grid" id="options-grid"></div>
+    <div class="feedback-box" id="feedback-box">
+      <div class="feedback-label" id="feedback-label">THE MUFFINVERSE SAYS:</div>
+      <div id="feedback-text"></div>
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">NEXT →</button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="screen-result">
+    <div class="result-card">
+      <div class="result-tag" id="result-tag">MUFFINVERSE VERDICT</div>
+      <div id="result-char-img-wrap"></div>
+      <div class="result-character" id="result-character">KORNEY</div>
+      <div class="result-desc" id="result-desc"></div>
+      <div class="score-breakdown">
+        <div class="stat-box"><div class="stat-val" id="stat-score">0</div><div class="stat-label">Score</div></div>
+        <div class="stat-box"><div class="stat-val" id="stat-correct">0/7</div><div class="stat-label">Correct</div></div>
+        <div class="stat-box"><div class="stat-val" id="stat-rank">🥉</div><div class="stat-label">Rank</div></div>
+      </div>
+      <div class="share-text" id="share-text" onclick="copyShare()"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="location.reload()">PLAY AGAIN</button>
+        <button class="btn btn-gold" onclick="copyShare()">SHARE 🔥</button>
+        <button class="btn btn-outline" onclick="window.open('https://opensea.io/collection/muffinverse/overview','_blank')">MINT →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Character data with image URLs from OpenSea CDN
+const CHARS = {
+  korney:{ name:"KORNEY", emoji:"🦄",
+    img:"https://i2c.seadn.io/collection/take-my-muffin-757071510/image_type_logo/04d1e0b4c8fa7605307cc4f3451b31/5804d1e0b4c8fa7605307cc4f3451b31.gif",
+    desc:"The amnesiac unicorn protagonist. Chaotic, creative, and somehow always in the middle of everything. Main character energy — even when you have no idea what's happening." },
+  draka:{ name:"DRAKA", emoji:"🔥", img:null,
+    desc:"Fiery, intense, always on the edge of combustion. You get things DONE but you might burn the office down. Pure execution mode, zero chill." },
+  mojo:{ name:"MOJO", emoji:"🥔", img:null,
+    desc:"The eternally chill sentient potato. Built different. You absorb chaos, protect the team, and find peace in the most unhinged situations. Legendary MVP energy." },
+  ud:{ name:"UD", emoji:"🤖", img:null,
+    desc:"The artistic printer-robot. You process the world through creativity and logic simultaneously. People underestimate you until they see your output." },
+  buddy:{ name:"BUDDY", emoji:"💰", img:null,
+    desc:"The money-minded operator. You always know the angle. Controversial? Maybe. Effective? Absolutely. The venture capital whisperer." },
+  noper:{ name:"NOPER", emoji:"😰", img:null,
+    desc:"Perpetually anxious, always second-guessing, but keeps showing up. You're the realistic voice in a room full of delusion. Underrated asset in any startup." }
+};
+
+let state = { mode:'', questions:[], current:0, score:0, correct:0, charScores:{korney:0,draka:0,mojo:0,ud:0,buddy:0,noper:0} };
+const TOTAL = 7;
+const loadMsgs = ["Summoning the Muffinverse AI...","Waking up Korney from his coma...","Asking Mojo to stop smoking for 5 secs...","Uploading chaos to the blockchain...","Draka is on fire again, please wait...","Consulting San Crypto City oracle..."];
+
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById('screen-'+id).classList.add('active'); }
+
+function startQuiz(mode){
+  state = { mode, questions:[], current:0, score:0, correct:0, charScores:{korney:0,draka:0,mojo:0,ud:0,buddy:0,noper:0} };
+  show('loading');
+  let i=0;
+  const iv = setInterval(()=>{ document.getElementById('loading-msg').textContent=loadMsgs[i++ % loadMsgs.length]; },1800);
+  generateQuestions().then(()=>{ clearInterval(iv); showQuestion(); });
+}
+
+async function generateQuestions(){
+  const isPersonality = state.mode === 'personality';
+
+  const systemPrompt = `You are the Take My Muffin (TMM) animated series quiz AI. TMM is an R-rated adult animated show about Korney, an amnesiac unicorn in psychedelic Silicon Valley (San Crypto City). Characters: Korney (chaotic unicorn protagonist), Draka (fiery devil girl CTO), Mojo (chill stoned potato security), UD (artistic robot printer), Buddy (money-obsessed investor), Noper (anxious green scientist).
+
+${isPersonality ? `For personality quizzes: each question has 4 options each mapping to a character. Set "correct": -1 (no wrong answer). Include charMap assigning 1-2 points per option to the matching character.` : `For trivia/dilemma: EXACTLY ONE answer is correct. Set "correct" to the index (0-3) of the ONLY correct answer. Other options must be clearly wrong. Include fun TMM-style "feedback" explaining why that answer is correct.`}
+
+Respond ONLY with a valid JSON array, no markdown, no explanation:
+[{"type":"trivia","question":"...","options":["A","B","C","D"],"correct":1,"feedback":"Explanation...","charMap":{"korney":0,"draka":0,"mojo":0,"ud":0,"buddy":0,"noper":0}}]`;
+
+  const userPrompts = {
+    personality: `Generate ${TOTAL} personality questions to determine which TMM character someone is most like. Fun scenario choices, each option maps to one character. No correct answer (correct: -1). Make them funny and startup/crypto themed.`,
+    trivia: `Generate ${TOTAL} trivia questions about the TMM animated series lore. One clearly correct answer per question. Wrong options should be plausible but clearly wrong. Include fun feedback explaining the correct answer.`,
+    startup: `Generate ${TOTAL} startup dilemma questions set in San Crypto City (TMM universe). Absurd scenarios. One objectively best answer. Include feedback explaining why it's correct in TMM startup logic.`,
+    chaos: `Generate ${TOTAL} mixed questions: some personality (correct:-1), some trivia (correct:0-3), some dilemmas (correct:0-3). Wild and varied. Clearly mark which have correct answers.`
+  };
+
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:1000,
+        system:systemPrompt,
+        messages:[{role:"user",content:userPrompts[state.mode]}]
+      })
+    });
+    const data = await resp.json();
+    const raw = data.content.map(b=>b.text||'').join('');
+    const clean = raw.replace(/```json|```/g,'').trim();
+    state.questions = JSON.parse(clean);
+    if(!Array.isArray(state.questions)||state.questions.length===0) throw new Error();
+  } catch(e){
+    state.questions = getFallback(state.mode);
+  }
+}
+
+function showQuestion(){
+  if(state.current >= state.questions.length){ showResult(); return; }
+  show('question');
+  const q = state.questions[state.current];
+  const pct = (state.current / state.questions.length) * 100;
+  document.getElementById('q-counter').textContent = `Q${state.current+1}/${state.questions.length}`;
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.getElementById('score-badge').textContent = state.score+' pts';
+  document.getElementById('question-text').textContent = q.question;
+  document.getElementById('q-type-badge').textContent = q.type ? q.type.toUpperCase() : 'QUESTION';
+  document.getElementById('feedback-box').classList.remove('show');
+  document.getElementById('next-btn').classList.remove('show');
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  ['A','B','C','D'].forEach((letter,i)=>{
+    if(!q.options[i]) return;
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letter}</span><span>${q.options[i]}</span>`;
+    btn.onclick = ()=>selectAnswer(i, btn);
+    grid.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx, btn){
+  const q = state.questions[state.current];
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b=>{ b.disabled=true; });
+
+  const isPersonality = q.correct === -1;
+
+  if(isPersonality){
+    // Personality — no wrong answer, just highlight selection
+    btn.classList.add('correct');
+    state.score += 10;
+    state.correct++;
+    // Apply charMap for selected option
+    if(q.charMap){
+      // charMap might be array-of-objects or just object
+      // Try to get the per-option char scores
+      const optionChars = q.charMap[idx] || q.charMap;
+      if(typeof optionChars === 'object'){
+        Object.entries(optionChars).forEach(([c,pts])=>{ state.charScores[c]=(state.charScores[c]||0)+Number(pts); });
+      }
+    }
+    showFeedback('YOUR VIBE:', q.feedback||'Interesting choice. The Muffinverse approves.');
+  } else {
+    const correct = Number(q.correct);
+    if(idx === correct){
+      btn.classList.add('correct');
+      state.score += 20;
+      state.correct++;
+      showFeedback('✅ CORRECT!', q.feedback||'The Muffinverse wisdom flows through you.');
+    } else {
+      btn.classList.add('wrong');
+      // Reveal correct answer
+      allBtns[correct] && allBtns[correct].classList.add('reveal');
+      showFeedback('❌ WRONG!', q.feedback||'Even Noper knew that one. Study the lore.');
+    }
+  }
+
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function showFeedback(label, text){
+  document.getElementById('feedback-label').textContent = label;
+  document.getElementById('feedback-text').textContent = text;
+  document.getElementById('feedback-box').classList.add('show');
+}
+
+function nextQuestion(){ state.current++; showQuestion(); }
+
+function showResult(){
+  show('result');
+  // Determine character
+  let topChar = 'korney';
+  if(state.mode==='personality'){
+    let max=-1;
+    Object.entries(state.charScores).forEach(([c,s])=>{ if(s>max){max=s;topChar=c;} });
+  } else {
+    const pct = state.correct/state.questions.length;
+    if(pct>=0.85) topChar='draka';
+    else if(pct>=0.6) topChar='ud';
+    else if(pct>=0.4) topChar='mojo';
+    else if(pct>=0.2) topChar='buddy';
+    else topChar='noper';
+  }
+  const char = CHARS[topChar];
+
+  // Render character image
+  const wrap = document.getElementById('result-char-img-wrap');
+  if(char.img){
+    wrap.innerHTML = `<img src="${char.img}" class="result-char-img" alt="${char.name}" onerror="this.parentNode.innerHTML='<div class=result-char-img-fallback>${char.emoji}</div>'">`;
+  } else {
+    wrap.innerHTML = `<div class="result-char-img-fallback">${char.emoji}</div>`;
+  }
+
+  document.getElementById('result-character').textContent = char.name;
+  document.getElementById('result-desc').textContent = char.desc;
+  document.getElementById('stat-score').textContent = state.score;
+  document.getElementById('stat-correct').textContent = `${state.correct}/${state.questions.length}`;
+  const pct = state.correct/state.questions.length;
+  document.getElementById('stat-rank').textContent = pct>=0.85?'👑':pct>=0.7?'🥇':pct>=0.5?'🥈':'🥉';
+
+  const modes = {personality:'Personality',trivia:'Lore Trivia',startup:'Startup Dilemmas',chaos:'Chaos Mode'};
+  const shareMsg = `🧁 TMM Muffinverse Quiz Result!\n\n${char.emoji} I'm ${char.name}!\n"${char.desc.split('.')[0]}"\n\nScore: ${state.score} pts | ${state.correct}/${state.questions.length} correct | ${modes[state.mode]}\n\n🔥 Take the quiz: quiz.tmm.world\n@tmm_eth #TakeMyMuffin #Muffinverse`;
+  document.getElementById('share-text').textContent = shareMsg;
+  document.getElementById('result-tag').textContent = state.mode==='personality' ? 'YOUR MUFFINVERSE SOUL' : 'QUIZ COMPLETE';
+}
+
+function copyShare(){
+  navigator.clipboard.writeText(document.getElementById('share-text').textContent);
+  const t=document.getElementById('toast'); t.textContent='Copied! Post it everywhere 🔥'; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function getFallback(mode){
+  // Fallback with properly set correct answers
+  return [
+    {type:"trivia",question:"What city does Take My Muffin take place in?",options:["Silicon Valley","San Crypto City","Crypto Bay","Token Town"],correct:1,feedback:"San Crypto City — the psychedelic Palo Alto where robots share flats with dragons and investors fund hallucination boosters.",charMap:{}},
+    {type:"trivia",question:"What is Korney?",options:["A sentient potato","A fire-breathing dragon","An amnesiac unicorn","A robot printer"],correct:2,feedback:"Korney is the amnesiac unicorn protagonist — got hit by a car and forgot everything. Classic TMM origin.",charMap:{}},
+    {type:"trivia",question:"Who is the chill stoned potato in TMM?",options:["Buddy","Noper","UD","Mojo"],correct:3,feedback:"Mojo — the massive sentient potato who acts as security. Always high, eternally chill, and somehow the MVP.",charMap:{}},
+    {type:"personality",question:"Your startup just ran out of cash. What do you do?",options:["Pivot to a completely new idea on vibes","Work 72 hours straight to fix it","Stay calm, smoke it out, it'll work out","Call every investor you know right now"],correct:-1,feedback:"Every answer reveals your true startup soul in the Muffinverse.",charMap:{korney:2,draka:0,mojo:0,buddy:0}},
+    {type:"trivia",question:"What streaming platform is TMM Season 1 coming to?",options:["Netflix","Disney+","Amazon Prime","Hulu"],correct:2,feedback:"Season 1 is heading to Amazon Prime while Season 2 is already in final production.",charMap:{}},
+    {type:"startup",question:"Your AI product becomes sentient and demands 10% equity. You:",options:["Negotiate down to 2%","Immediately grant full 10%","Let Mojo handle it with vibes","Ask Buddy to rug it"],correct:0,feedback:"Always negotiate — even with sentient AIs. That's basic Muffinverse startup logic.",charMap:{}},
+    {type:"personality",question:"What's your ideal role in a startup?",options:["Chaotic visionary who pitches everything","Relentless executor who ships at 3am","Chill advisor keeping morale alive","Monetization genius who spots every angle"],correct:-1,feedback:"Your role in the Muffinverse is already decided.",charMap:{korney:2,draka:0,mojo:0,buddy:2}}
+  ];
+}
+</script>
+</body>
+</html>
